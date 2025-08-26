@@ -54,18 +54,26 @@ const outputFilename = ({ chunk: { name }, contentHashType }) => {
   return _name;
 };
 
-const conf = {
-  devtool: dev && 'source-map',
-  entry: {
-    'js/app': resolve(__dirname, './src/index.js'),
+let entry, experiments;
+if (process.env.COMPILE_MODULES) {
+  entry = {
     'js/sw/constants.mjs': {
       import: resolve(__dirname, './src/sw/constants.mjs'),
       library: { type: 'module' },
     },
-  },
-  experiments: {
-    outputModule: true,
-  },
+  };
+  experiments = { outputModule: true };
+}
+else {
+  entry = {
+    'js/app': resolve(__dirname, './src/index.js'),
+  };
+}
+
+const conf = {
+  devtool: dev && 'source-map',
+  entry,
+  experiments,
   mode,
   module: {
     rules: [
@@ -104,7 +112,6 @@ const conf = {
     },
   },
   output: {
-    clean: true,
     // Point sourcemap entries to original disk location (format as URL on Windows)
     devtoolModuleFilenameTemplate: info => resolve(info.absoluteResourcePath).replace(/\\/g, '/'),
     // assigns the name to the files

@@ -32,8 +32,11 @@ const shell = () => {
     </head>
     <body>
       <div id="appMount"></div>
-      <script src="/js/vendor.js"></script>
-      <script src="/js/app.js"></script>
+      <script type="text/javascript" src="/js/vendor.js"></script>
+      <script type="text/javascript" src="/js/app.js"></script>
+      <script type="module">
+        import "/js/sw/worker.mjs";
+      </script>
     </body>
     </html>
   `;
