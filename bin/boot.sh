@@ -1,0 +1,26 @@
+#!/bin/bash
+
+CONTAINER="app"
+
+# Wire up the current User so that any files created in development can easily
+# be manipulated by the User or during test runs.
+# Export to ensure `docker compose` can use'm
+export CURR_UID=$(id -u)
+export CURR_GID=$(id -g)
+
+# Ensure required directories are set up
+mkdir -p ./.ignore
+touch ./.ignore/.zsh_history
+chmod 777 ./.ignore/.zsh_history
+
+# boot container
+docker compose up --remove-orphans -d "${CONTAINER}"
+exitCode=$?
+if [ $exitCode -ne 0 ]; then
+  echo "[ERROR] Problem starting ${CONTAINER}"
+  return $exitCode
+fi
+
+# enter container
+function stopcont { docker compose down; }
+docker compose exec -u node -it "${CONTAINER}" zsh && stopcont || stopcont
